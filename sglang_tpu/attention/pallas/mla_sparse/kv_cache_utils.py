@@ -26,7 +26,6 @@ import enum
 import jax
 import jax.numpy as jnp
 import torch
-from torch_tpu._internal.pallas import pallas
 
 # Both layouts store a token as 32-bit words: the native SparseCore cache holds
 # them as uint32, the TensorCore-tiled cache as WORD_BYTES uint8 rows that
@@ -65,6 +64,10 @@ class KVCacheType(enum.Enum):
 _LAYOUT_DTYPES = {
     KVCacheLayout.TENSORCORE: jnp.uint8,
     KVCacheLayout.SPARSECORE: jnp.uint32,
+}
+_LAYOUT_TORCH_DTYPES = {
+    KVCacheLayout.TENSORCORE: torch.uint8,
+    KVCacheLayout.SPARSECORE: torch.uint32,
 }
 
 
@@ -186,7 +189,7 @@ class SparseMLAKVCacheSpec:
 
     @property
     def torch_dtype(self) -> torch.dtype:
-        return pallas.JAX_TO_TORCH_DTYPE_MAP[jnp.dtype(self.jax_dtype)]
+        return _LAYOUT_TORCH_DTYPES[self.layout]
 
     @property
     def token_bytes(self) -> int:
